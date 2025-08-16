@@ -1,0 +1,41 @@
+{
+  "manifest_version": 3,
+  "name": "Mood Reader",
+  "version": "1.0",
+  "description": "Música inteligente que muda conforme o conteúdo que lês - conecta com o teu Spotify",
+  
+  "permissions": [
+    "activeTab",
+    "storage",
+    "tabs"
+  ],
+  
+  "host_permissions": [
+    "https://accounts.spotify.com/*",
+    "https://api.spotify.com/*"
+  ],
+  
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  
+  "background": {
+    "service_worker": "background.js"
+  },
+  
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Mood Reader - Spotify Music AI"
+  },
+  
+  "web_accessible_resources": [
+    {
+      "resources": ["spotify-player.html"],
+      "matches": ["<all_urls>"]
+    }
+  ]
+}

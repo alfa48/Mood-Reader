@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mood Reader</title>
+    <style>
+        body {
+            width: 350px;
+            min-height: 500px;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #1db954 0%, #1ed760 100%);
+            color: white;
+        }
+
+        .header {
+            padding: 24px;
+            text-align: center;
+            background: rgba(0, 0, 0, 0.1);
+        }
+
+        .logo {
+            font-size: 48px;
+            margin-bottom: 8px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        h1 {
+            font-size: 24px;
+            margin: 0 0 4px 0;
+            font-weight: 700;
+        }
+
+        .subtitle {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 20px;
+        }
+
+        .auth-section {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 16px;
+            text-align: center;
+        }
+
+        .auth-section.success {
+            background: rgba(0, 255, 0, 0.1);
+            border: 1px solid rgba(0, 255, 0, 0.3);
+        }
+
+        .auth-section.error {
+            background: rgba(255, 0, 0, 0.1);
+            border: 1px solid rgba(255, 0, 0, 0.3);
+        }
+
+        .setup-step {
+            margin-bottom: 16px;
+            padding: 16px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+        }
+
+        .step-number {
+            display: inline-block;
+            width: 24px;
+            height: 24px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            text-align: center;
+            line-height: 24px;
+            font-weight: bold;
+            margin-right: 8px;
+            font-size: 12px;
+        }
+
+        .step-title {
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .step-description {
+            font-size: 13px;
+            opacity: 0.9;
+            margin-bottom: 12px;
+        }
+
+        input {
+            width: 100%;
+            padding: 10px;
+            border: none;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.9);
+            color: #333;
+            font-size: 14px;
+            margin-bottom: 10px;
+            box-sizing: border-box;
+        }
+
+        button {
+            background: rgba(255, 255, 255, 0.9);
+            color: #1db954;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 14px;
+            width: 100%;
+        }
+
+        button:hover {
+            background: white;
+            transform: translateY(-1px);
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .status {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 16px;
+        }
+
+        .status h3 {
+            margin: 0 0 8px 0;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .mood-display {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 8px;
+            padding: 12px;
+            margin: 8px 0;
+        }
+
+        .mood-icon {
+            font-size: 24px;
+        }
+
+        .mood-info {
+            flex: 1;
+        }
+
+        .mood-name {
+            font-weight: 600;
+            font-size: 16px;
+        }
+
+        .mood-description {
+            font-size: 12px;
+            opacity: 0.8;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 16px;
+        }
+
+        .stat-item {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 8px;
+            padding: 12px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .stat-label {
+            font-size: 11px;
+            opacity: 0.8;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .link {
+            color: rgba(255, 255, 255, 0.9);
+            text-decoration: underline;
+            cursor: pointer;
+        }
+
+        .link:hover {
+            color: white;
+        }
+
+        .loading {
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="logo">🎵</div>
+        <h1>Mood Reader</h1>
+        <div class="subtitle">Música inteligente para o teu conteúdo</div>
+    </div>
+
+    <div class="content">
+        <!-- Setup Section -->
+        <div id="setup-section">
+            <div class="setup-step">
+                <div class="step-title">
+                    <span class="step-number">1</span>
+                    Criar App Spotify
+                </div>
+                <div class="step-description">
+                    Vai a <span class="link" id="spotify-dev-link">developer.spotify.com</span> → Dashboard → Create App
+                </div>
+            </div>
+
+            <div class="setup-step">
+                <div class="step-title">
+                    <span class="step-number">2</span>
+                    Configurar Redirect URI
+                </div>
+                <div class="step-description">
+                    No teu app Spotify, adiciona esta URI:
+                    <br><strong id="redirect-uri"></strong>
+                </div>
+            </div>
+
+            <div class="setup-step">
+                <div class="step-title">
+                    <span class="step-number">3</span>
+                    Client ID
+                </div>
+                <div class="step-description">
+                    Cola o Client ID do teu app Spotify:
+                </div>
+                <input type="text" id="client-id-input" placeholder="Ex: 1234567890abcdef1234567890abcdef">
+                <button id="save-client-id">Guardar Client ID</button>
+            </div>
+
+            <div class="setup-step">
+                <div class="step-title">
+                    <span class="step-number">4</span>
+                    Conectar ao Spotify
+                </div>
+                <div class="step-description">
+                    Autoriza a extensão a aceder à tua conta Spotify:
+                </div>
+                <button id="connect-spotify" disabled>Conectar com Spotify</button>
+            </div>
+        </div>
+
+        <!-- Authenticated Section -->
+        <div id="authenticated-section" class="hidden">
+            <div class="status">
+                <h3>🎵 Estado Atual</h3>
+                <div class="mood-display">
+                    <div class="mood-icon" id="current-mood-icon">🎵</div>
+                    <div class="mood-info">
+                        <div class="mood-name" id="current-mood-name">A detectar...</div>
+                        <div class="mood-description" id="current-mood-desc">Analisando conteúdo da página</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="status">
+                <h3>📊 Estatísticas</h3>
+                <div class="stats">
+                    <div class="stat-item">
+                        <div class="stat-value" id="playlists-count">-</div>
+                        <div class="stat-label">Playlists Criadas</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="mood-changes">-</div>
+                        <div class="stat-label">Mudanças de Mood</div>
+                    </div>
+                </div>
+            </div>
+
+            <button id="disconnect-spotify">Desconectar</button>
+        </div>
+
+        <!-- Error Section -->
+        <div id="error-section" class="auth-section error hidden">
+            <h3>❌ Erro</h3>
+            <div id="error-message"></div>
+            <button id="retry-setup">Tentar Novamente</button>
+        </div>
+    </div>
+
+    <script>
+        class MoodReaderPopup {
+            constructor() {
+                this.init();
+            }
+
+            async init() {
+                this.setupEventListeners();
+                this.setupRedirectUri();
+                await this.checkAuthStatus();
+            }
+
+            setupEventListeners() {
+                document.getElementById('spotify-dev-link').addEventListener('click', () => {
+                    chrome.tabs.create({ url: 'https://developer.spotify.com/dashboard' });
+                });
+
+                document.getElementById('save-client-id').addEventListener('click', () => {
+                    this.saveClientId();
+                });
+
+                document.getElementById('connect-spotify').addEventListener('click', () => {
+                    this.connectSpotify();
+                });
+
+                document.getElementById('disconnect-spotify').addEventListener('click', () => {
+                    this.disconnectSpotify();
+                });
+
+                document.getElementById('retry-setup').addEventListener('click', () => {
+                    this.hideError();
+                    this.checkAuthStatus();
+                });
+
+                document.getElementById('client-id-input').addEventListener('input', (e) => {
+                    const connectBtn = document.getElementById('connect-spotify');
+                    connectBtn.disabled = e.target.value.trim().length < 10;
+                });
+            }
+
+            setupRedirectUri() {
+                const redirectUri = chrome.runtime.getURL('spotify-player.html');
+                document.getElementById('redirect-uri').textContent = redirectUri;
+            }
+
+            async saveClientId() {
+                const clientId = document.getElementById('client-id-input').value.trim();
+                if (clientId.length < 10) {
+                    this.showError('Client ID inválido');
+                    return;
+                }
+
+                try {
+                    await chrome.runtime.sendMessage({
+                        type: 'SET_CLIENT_ID',
+                        clientId: clientId
+                    });
+
+                    document.getElementById('connect-spotify').disabled = false;
+                    this.showSuccess('Client ID guardado com sucesso!');
+                } catch (error) {
+                    this.showError('Erro ao guardar Client ID: ' + error.message);
+                }
+            }
+
+            async connectSpotify() {
+                const btn = document.getElementById('connect-spotify');
+                btn.disabled = true;
+                btn.innerHTML = '<span class="loading">⭕</span> Conectando...';
+
+                try {
+                    const result = await chrome.runtime.sendMessage({
+                        type: 'SPOTIFY_AUTH'
+                    });
+
+                    if (result.success) {
+                        await this.checkAuthStatus();
+                    } else {
+                        this.showError('Falha na autenticação');
+                    }
+                } catch (error) {
+                    this.showError('Erro na conexão: ' + error.message);
+                } finally {
+                    btn.disabled = false;
+                    btn.textContent = 'Conectar com Spotify';
+                }
+            }
+
+            async disconnectSpotify() {
+                await chrome.storage.local.remove(['spotifyTokens', 'clientId', 'moodPlaylists']);
+                location.reload();
+            }
+
+            async checkAuthStatus() {
+                try {
+                    const status = await chrome.runtime.sendMessage({
+                        type: 'GET_AUTH_STATUS'
+                    });
+
+                    if (status.isAuthenticated) {
+                        this.showAuthenticatedView();
+                        await this.loadStats();
+                    } else {
+                        this.showSetupView();
+                        if (status.hasClientId) {
+                            document.getElementById('connect-spotify').disabled = false;
+                        }
+                    }
+                } catch (error) {
+                    this.showError('Erro ao verificar estado: ' + error.message);
+                }
+            }
+
+            showSetupView() {
+                document.getElementById('setup-section').classList.remove('hidden');
+                document.getElementById('authenticated-section').classList.add('hidden');
+                document.getElementById('error-section').classList.add('hidden');
+            }
+
+            showAuthenticatedView() {
+                document.getElementById('setup-section').classList.add('hidden');
+                document.getElementById('authenticated-section').classList.remove('hidden');
+                document.getElementById('error-section').classList.add('hidden');
+            }
+
+            async loadStats() {
+                try {
+                    const stats = await chrome.runtime.sendMessage({
+                        type: 'GET_MOOD_STATS'
+                    });
+
+                    if (stats) {
+                        // Update current mood display
+                        const moodData = this.getMoodData(stats.currentMood);
+                        document.getElementById('current-mood-icon').textContent = moodData.icon;
+                        document.getElementById('current-mood-name').textContent = moodData.name;
+                        document.getElementById('current-mood-desc').textContent = moodData.description;
+
+                        // Update stats
+                        document.getElementById('playlists-count').textContent = stats.playlistsCreated || 0;
+                        document.getElementById('mood-changes').textContent = stats.moodChanges || 0;
+                    }
+                } catch (error) {
+                    console.log('Could not load stats:', error);
+                }
+            }
+
+            getMoodData(mood) {
+                const moodMap = {
+                    'very_happy': { name: 'Muito Feliz', icon: '🎉', description: 'Música energética e alegre' },
+                    'happy': { name: 'Feliz', icon: '😊', description: 'Música positiva e motivadora' },
+                    'neutral': { name: 'Neutro', icon: '😐', description: 'Música ambiente e relaxante' },
+                    'melancholic': { name: 'Melancólico', icon: '😔', description: 'Música reflexiva e suave' },
+                    'sad': { name: 'Triste', icon: '😢', description: 'Música calma e reconfortante' },
+                    'energetic': { name: 'Energético', icon: '⚡', description: 'Música dinâmica e motivadora' },
+                    'focus': { name: 'Foco', icon: '🧠', description: 'Lo-fi e instrumental para concentração' }
+                };
+
+                return moodMap[mood] || moodMap['neutral'];
+            }
+
+            showError(message) {
+                document.getElementById('error-message').textContent = message;
+                document.getElementById('error-section').classList.remove('hidden');
+            }
+
+            hideError() {
+                document.getElementById('error-section').classList.add('hidden');
+            }
+
+            showSuccess(message) {
+                // Could implement a success notification
+                console.log('Success:', message);
+            }
+        }
+
+        // Initialize popup
+        new MoodReaderPopup();
+    </script>
+</body>
+</html>
